@@ -5,7 +5,7 @@
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 [![version](https://img.shields.io/github/v/release/leecdiang/reliable-web-search)](https://github.com/leecdiang/reliable-web-search/releases)
-[![license](https://img.shields.io/github/license/leecdiang/reliable-web-search)](LICENSE)
+[![license](https://img.shields.io/badge/license-MITNC--1.0-blue)](LICENSE)
 
 ---
 
@@ -536,7 +536,7 @@ npm run test:smoke      # 打包 CLI / MCP 冒烟测试
 
 ## License
 
-MIT
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE)
 
 ---
 
