@@ -6,6 +6,7 @@
  *
  * Run: npm run test:smoke  (or: node --test tests/smoke.test.mjs)
  */
+import './fixtures/isolated-home.mjs';
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

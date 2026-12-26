@@ -51,8 +51,8 @@
   ],
   "scripts": {
     "build": "tsup",
-    "test": "node --import tsx --test tests/*.test.ts tests/**/*.test.ts",
-    "test:watch": "node --import tsx --test --watch tests/*.test.ts tests/**/*.test.ts",
+    "test": "node --import ./tests/fixtures/isolated-home.mjs --import tsx --test tests/*.test.ts tests/**/*.test.ts",
+    "test:watch": "node --import ./tests/fixtures/isolated-home.mjs --import tsx --test --watch tests/*.test.ts tests/**/*.test.ts",
     "test:smoke": "npm run build && node --test tests/smoke.test.mjs",
     "prepublishOnly": "npm run build && npm test",
     "typecheck": "tsc --noEmit",
