@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a reproducible problem.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove API keys, authorization headers, proxy credentials and private queries. Keep configuration and credentials files private.
+        For security issues, [report privately](https://github.com/leecdiang/reliable-web-search/security/advisories/new).
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Package version, Node.js version, OS and interface (SDK, CLI or MCP)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use a synthetic query. Include the provider name and a minimal redacted error.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true

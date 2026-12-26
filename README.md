@@ -6,7 +6,6 @@
 
 [![version](https://img.shields.io/github/v/release/leecdiang/reliable-web-search)](https://github.com/leecdiang/reliable-web-search/releases)
 [![license](https://img.shields.io/badge/license-MITNC--1.0-blue)](LICENSE)
-[![node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](package.json)
 
 ---
 
@@ -34,6 +33,8 @@ It is not a meta-search engine, a web scraper, or a search aggregator. It is a *
 ---
 
 ## Installation
+
+Use Node.js 22.19 or later in the 22.x line, or Node.js 23.5 or later. The HTTP client and interactive setup wizard require these versions.
 
 ```bash
 npm install --global reliable-web-search

@@ -34,6 +34,8 @@
 
 ## 安装
 
+请使用 Node.js 22.19 及以上的 22.x 版本，或 Node.js 23.5 及更高版本。HTTP 客户端和交互式配置向导需要这些版本。
+
 ```bash
 npm install --global reliable-web-search
 rws setup

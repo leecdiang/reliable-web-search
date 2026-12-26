@@ -6,7 +6,7 @@
  * Uses a fake HOME to avoid touching the real user config.
  *
  * NOTE: These tests require `dist/cli.js` to exist (built by tsup).
- * They define the expected contract and will pass once impl lands.
+ * Search subprocesses use a local response fixture and no provider credentials.
  */
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -52,46 +52,37 @@ describe('CLI — rws with no args (non-TTY)', { skip: skipAll }, () => {
   });
 });
 
-describe('CLI — rws "query" shorthand', { skip: skipAll }, () => {
-  it('attempts search, does not show main help menu', () => {
-    const r = spawnSync(process.execPath, [CLI, 'hello world'], {
-      env: { ...process.env, HOME: tmpdir() },
-      encoding: 'utf-8',
-    });
-    const combined = r.stdout + r.stderr;
-    // Should attempt search — will likely fail without keys but should NOT be the help screen
-    assert.ok(
-      combined.includes('search') || combined.includes('Search') || combined.includes('Duck') || combined.includes('query'),
-      'should attempt a search action',
-    );
+function runSearch(args: string[], home: string) {
+  return spawnSync(process.execPath, ['--import', './tests/fixtures/cli-fetch.mjs', CLI, ...args], {
+    env: { HOME: home, PATH: process.env.PATH },
+    encoding: 'utf-8',
   });
-});
+}
 
-describe('CLI — search with --json', { skip: skipAll }, () => {
-  it('outputs JSON-like content on --json', () => {
-    const r = spawnSync(process.execPath, [CLI, 'search', 'test', '--json'], {
-      env: { ...process.env, HOME: tmpdir() },
-      encoding: 'utf-8',
-    });
-    const stdout = r.stdout.trim();
-    // With DDG (no key needed), should produce JSON output
-    if (stdout.startsWith('{')) {
-      const parsed = JSON.parse(stdout);
-      assert.ok(typeof parsed === 'object');
-    }
-    // At minimum, stdout should not be empty
-    assert.ok(stdout.length > 0, 'should produce output');
+describe('CLI — search', { skip: skipAll }, () => {
+  const home = mkdtempSync(join(tmpdir(), 'rws-search-'));
+  after(() => rmSync(home, { recursive: true, force: true }));
+
+  it('treats a bare query as a search, without showing help', () => {
+    const r = runSearch(['hello world'], home);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /Results for: hello world/);
+    assert.match(r.stdout, /Fixture for hello world/);
+    assert.doesNotMatch(r.stdout, /Usage:/);
   });
 
-  it('does not mix log into JSON stdout', () => {
-    const r = spawnSync(process.execPath, [CLI, 'search', 'test', '--json'], {
-      env: { ...process.env, HOME: tmpdir() },
-      encoding: 'utf-8',
-    });
-    const stdout = r.stdout.trim();
-    if (stdout.startsWith('{')) {
-      assert.ok(!stdout.includes('\n{'), 'JSON stdout should not have prefix log lines');
-    }
+  it('returns the requested result as JSON', () => {
+    const r = runSearch(['search', 'test', '--json'], home);
+    assert.equal(r.status, 0, r.stderr);
+    const result = JSON.parse(r.stdout);
+    assert.equal(result.results[0].title, 'Fixture for test');
+  });
+
+  it('does not mix verbose diagnostics into JSON stdout', () => {
+    const r = runSearch(['search', 'test', '--json', '--verbose'], home);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).provider, 'duckduckgo');
+    assert.match(r.stderr, /"attempts"/);
   });
 });
 
@@ -119,10 +110,7 @@ describe('CLI — API key masking', { skip: skipAll }, () => {
   });
 
   it('API key not leaked in error messages', () => {
-    const r = spawnSync(process.execPath, [CLI, 'search', 'test', '--provider', 'brave'], {
-      env: { ...process.env, HOME: fakeHome },
-      encoding: 'utf-8',
-    });
+    const r = runSearch(['search', 'test', '--provider', 'brave'], fakeHome);
     assert.ok(!r.stderr.includes('BSA1234567890ABCDEF7A9'), 'key should not leak in stderr');
   });
 

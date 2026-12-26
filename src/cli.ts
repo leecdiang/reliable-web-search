@@ -404,12 +404,12 @@ async function cmdDoctor(opts: Record<string, string | boolean>): Promise<void> 
   const checks: Array<{ name: string; status: 'ok' | 'warn' | 'fail'; detail: string }> = [];
 
   // Node.js version
-  const nodeVersion = process.version;
-  const major = parseInt(nodeVersion.replace('v', '').split('.')[0] ?? '0', 10);
+  const [major = 0, minor = 0] = process.versions.node.split('.').map(Number);
+  const supported = major === 22 ? minor >= 19 : major > 23 || (major === 23 && minor >= 5);
   checks.push({
     name: 'Node.js',
-    status: major >= 18 ? 'ok' : 'fail',
-    detail: `${nodeVersion} ${major >= 18 ? '✓' : '(need >= 18)'}`,
+    status: supported ? 'ok' : 'fail',
+    detail: `${process.version} ${supported ? '✓' : '(need ^22.19.0 || >=23.5.0)'}`,
   });
 
   // Config

@@ -51,7 +51,7 @@ export function setupProxy(): void {
   // Save original dispatcher so we can restore on teardown
   originalDispatcher = getGlobalDispatcher();
 
-  const agent = new EnvHttpProxyAgent();
+  const agent = new EnvHttpProxyAgent({ proxyTunnel: true });
   setGlobalDispatcher(agent);
   proxyActive = true;
 
